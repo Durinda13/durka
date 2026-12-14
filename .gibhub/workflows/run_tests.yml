@@ -1,1 +1,45 @@
+name: Run autotests
 
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_target:
+        description: Select tests to run
+        required: true
+        type: choice
+        default: all
+        options:
+          - smoke
+          - regression
+          - all
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Run selected tests
+        run: |
+          if [ "${{ inputs.deployment_target }}" = "smoke" ]; then
+            pytest -v -m smoke
+          elif [ "${{ inputs.deployment_target }}" = "regression" ]; then
+            pytest -v -m regression
+          else
+            pytest -v
+          fi
